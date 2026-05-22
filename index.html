@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MacroPulse - 健身宏量营养素计算器</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- Ambient background glow -->
+<div class="ambient-glow ambient-glow-top"></div>
+<div class="ambient-glow ambient-glow-bottom"></div>
+
+<div class="app-shell">
+  <!-- ====== Left Panel: Input ====== -->
+  <section class="panel panel-input">
+    <header class="panel-header">
+      <div class="header-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/>
+          <line x1="7" y1="7" x2="7.01" y2="7"/>
+        </svg>
+      </div>
+      <div>
+        <h1>个人数据输入</h1>
+        <p>输入生理数据与训练目标，获取精准营养素配比</p>
+      </div>
+    </header>
+
+    <form class="input-form" onsubmit="return false">
+      <!-- Gender -->
+      <div class="field-group">
+        <label class="field-label">性别</label>
+        <div class="segmented-control">
+          <input type="radio" name="gender" value="male" id="gender-male" class="seg-input" checked>
+          <label for="gender-male" class="seg-label">男性</label>
+          <input type="radio" name="gender" value="female" id="gender-female" class="seg-input">
+          <label for="gender-female" class="seg-label">女性</label>
+        </div>
+      </div>
+
+      <!-- Age -->
+      <div class="field-group">
+        <label class="field-label" for="age-input">年龄（岁）</label>
+        <input type="number" id="age-input" class="text-input" value="25" min="10" max="100" placeholder="25">
+      </div>
+
+      <!-- Height -->
+      <div class="field-group">
+        <label class="field-label" for="height-input">身高（cm）</label>
+        <input type="number" id="height-input" class="text-input" value="170" min="100" max="250" placeholder="170">
+      </div>
+
+      <!-- Weight -->
+      <div class="field-group">
+        <label class="field-label" for="weight-input">体重（kg）</label>
+        <input type="number" id="weight-input" class="text-input" value="70" min="30" max="200" placeholder="70">
+      </div>
+
+      <!-- Workouts -->
+      <div class="field-group">
+        <div class="field-label-row">
+          <label class="field-label">每周训练天数</label>
+          <span class="field-badge" id="workouts-display">3 天</span>
+        </div>
+        <div class="slider-wrap">
+          <input type="range" id="workouts-slider" class="range-slider" value="3" min="0" max="7" step="1">
+          <div class="slider-ticks">
+            <span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Goal -->
+      <div class="field-group">
+        <label class="field-label">健身目标</label>
+        <div class="goal-cards">
+          <input type="radio" name="goal" value="cut" id="goal-cut" class="goal-input" checked>
+          <label for="goal-cut" class="goal-card">
+            <span class="goal-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><circle cx="9" cy="11" r="1"/></svg>
+            </span>
+            <span class="goal-title">减脂</span>
+            <span class="goal-desc">每日热量缺口 ~400 kcal</span>
+          </label>
+          <input type="radio" name="goal" value="bulk" id="goal-bulk" class="goal-input">
+          <label for="goal-bulk" class="goal-card">
+            <span class="goal-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+            </span>
+            <span class="goal-title">增肌</span>
+            <span class="goal-desc">每日热量盈余 ~400 kcal</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- CTA -->
+      <button type="button" id="calculate-btn" class="btn-cta">
+        <span>开始计算</span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+        </svg>
+      </button>
+    </form>
+  </section>
+
+  <!-- ====== Right Panel: Results ====== -->
+  <section class="panel panel-results">
+    <!-- BMR & TDEE Mini Cards -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <span class="stat-label">基础代谢 (BMR)</span>
+        <span class="stat-value" id="bmr-value">1,642</span>
+        <span class="stat-unit">kcal / 天</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">总消耗 (TDEE)</span>
+        <span class="stat-value" id="tdee-value">2,546</span>
+        <span class="stat-unit">kcal / 天</span>
+      </div>
+    </div>
+
+    <!-- Hero: Total Daily Calories -->
+    <div class="hero-card">
+      <div class="hero-glow"></div>
+      <div class="hero-content">
+        <span class="hero-label">目标每日摄入总热量</span>
+        <div class="hero-value-row">
+          <span class="hero-number" id="total-calories">2,854</span>
+          <span class="hero-unit">kcal</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Macro Nutrient Rings -->
+    <div class="macro-panel">
+      <h3 class="macro-title">营养素分配</h3>
+      <div class="rings-row">
+        <!-- Carbs -->
+        <div class="ring-card">
+          <div class="ring-chart">
+            <svg viewBox="0 0 120 120" class="ring-svg">
+              <defs>
+                <linearGradient id="grad-carbs" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#3b82f6"/>
+                  <stop offset="100%" stop-color="#1e3a8a"/>
+                </linearGradient>
+              </defs>
+              <circle class="ring-track" cx="60" cy="60" r="52"/>
+              <circle class="ring-progress" id="ring-carbs" cx="60" cy="60" r="52" stroke="url(#grad-carbs)" stroke-dasharray="163.4 326.7" stroke-dashoffset="81.7"/>
+            </svg>
+            <div class="ring-center">
+              <span class="ring-value" id="carbs-g">356</span>
+              <span class="ring-unit">g</span>
+              <span class="ring-icon">🌾</span>
+            </div>
+          </div>
+          <span class="ring-name">碳水化合物</span>
+          <span class="ring-pct">50%</span>
+        </div>
+
+        <!-- Protein -->
+        <div class="ring-card">
+          <div class="ring-chart">
+            <svg viewBox="0 0 120 120" class="ring-svg">
+              <defs>
+                <linearGradient id="grad-protein" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#a855f7"/>
+                  <stop offset="100%" stop-color="#ec4899"/>
+                </linearGradient>
+              </defs>
+              <circle class="ring-track" cx="60" cy="60" r="52"/>
+              <circle class="ring-progress" id="ring-protein" cx="60" cy="60" r="52" stroke="url(#grad-protein)" stroke-dasharray="98 326.7" stroke-dashoffset="81.7"/>
+            </svg>
+            <div class="ring-center">
+              <span class="ring-value" id="protein-g">214</span>
+              <span class="ring-unit">g</span>
+              <span class="ring-icon">🥩</span>
+            </div>
+          </div>
+          <span class="ring-name">蛋白质</span>
+          <span class="ring-pct">30%</span>
+        </div>
+
+        <!-- Fat -->
+        <div class="ring-card">
+          <div class="ring-chart">
+            <svg viewBox="0 0 120 120" class="ring-svg">
+              <defs>
+                <linearGradient id="grad-fat" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#eab308"/>
+                  <stop offset="100%" stop-color="#f97316"/>
+                </linearGradient>
+              </defs>
+              <circle class="ring-track" cx="60" cy="60" r="52"/>
+              <circle class="ring-progress" id="ring-fat" cx="60" cy="60" r="52" stroke="url(#grad-fat)" stroke-dasharray="65.3 326.7" stroke-dashoffset="81.7"/>
+            </svg>
+            <div class="ring-center">
+              <span class="ring-value" id="fat-g">63</span>
+              <span class="ring-unit">g</span>
+              <span class="ring-icon">💧</span>
+            </div>
+          </div>
+          <span class="ring-name">脂肪</span>
+          <span class="ring-pct">20%</span>
+        </div>
+      </div>
+
+      <!-- Macro Ratio Bar -->
+      <div class="ratio-bar">
+        <div class="ratio-segment ratio-carbs" style="width:50%"></div>
+        <div class="ratio-segment ratio-protein" style="width:30%"></div>
+        <div class="ratio-segment ratio-fat" style="width:20%"></div>
+      </div>
+      <div class="ratio-legend">
+        <div class="legend-item"><span class="legend-dot legend-dot-carbs"></span>碳水 50%</div>
+        <div class="legend-item"><span class="legend-dot legend-dot-protein"></span>蛋白质 30%</div>
+        <div class="legend-item"><span class="legend-dot legend-dot-fat"></span>脂肪 20%</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
